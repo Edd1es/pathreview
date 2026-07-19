@@ -84,3 +84,40 @@ is the direct precedent.)*
 **Setup confirmation:** [ ] App runs locally at localhost:5173
 
 **Cohort ledger:** [ ] Issue added to cohort ledger
+
+## Week 8 — Reproduction & planning
+
+**Reproduction approach.** This issue is about a *missing category of test*, so
+the reproduction is static rather than runtime — the evidence is in the code, not
+in a failing run:
+
+- `grep -rn "hypothesis" tests/` returns no matches, while `pyproject.toml`
+  declares `hypothesis>=6.92.0` under `[project.optional-dependencies] dev`. The
+  property-testing library is installed and entirely unused.
+- Reading `tests/unit/test_pii_scrubber.py`, two tests contain **no assertions
+  at all** — `test_address_variations` and `test_detect_no_false_positives` both
+  end on a comment, so they pass unconditionally regardless of scrubber behavior.
+- Several other assertions are disjunctions that can pass trivially, e.g.
+  `assert "[REDACTED]" in scrubbed or "20" not in scrubbed`.
+- Reading `safety/pii_scrubber.py`, the email pattern's TLD class is
+  `[A-Z|a-z]{2,}` — a character class containing a literal pipe, so `|` is
+  treated as a valid TLD character.
+
+Together these show the gap isn't "not enough examples" but that the current
+method can't reach the failure class the scrubber is most exposed to.
+
+**Plan:** see [PLAN.md](./PLAN.md) — Five Parts, five candidate properties
+(P1–P5), two of which I expect to fail against current behavior.
+
+**Known unknowns this week** (detail in PLAN.md §5): whether P4/P5 failures are
+test bugs or scrubber bugs; whether the module belongs in `tests/unit/` or
+`tests/security/`; and where the scope boundary sits if a property surfaces a
+production defect.
+
+**Environment note.** Local setup is not yet fully running (`make setup` has not
+completed on Python 3.13.1; the project's SETUP.md specifies 3.11). This week's
+work is code reading and planning, which doesn't require a running stack, but
+resolving the environment is a prerequisite for W9 implementation and is my
+first task next week.
+
+**Walkthrough video:** not recorded (recommended, not graded).
