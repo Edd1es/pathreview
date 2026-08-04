@@ -172,3 +172,43 @@ Running `pytest tests/unit/test_pii_scrubber_properties.py -v` to confirm the
 
 **Still open:** awaiting maintainer guidance on whether to convert the two xfail
 properties into a production fix in this PR or a linked follow-up.
+
+## Week 10 — PR & reflection
+
+**PR:** 
+**Status:** Opened against `jamjamgobambam/pathreview:main`, template filled.
+
+**Verification (now run).** Brought the environment up on Python 3.11 and ran the
+suite: `pytest tests/unit/test_pii_scrubber_properties.py` → [5 passed, 2 xfailed].
+`make lint` and `make typecheck` pass. This replaces the W9 static-analysis
+caveat — the pass/xfail outcomes I predicted from reading the source are now
+confirmed by an actual run.
+
+**Reflection.**
+
+*What I'd do differently.* I lost time in W7–W8 to a broken local environment
+(Python 3.13 vs the project's 3.11) that I should have pinned down before treating
+setup as "done." I carried an unverified checkbox forward instead of resolving it
+early, which forced the verification into the last week. Next time I confirm the
+runtime matches the project's stated version before writing any code.
+
+*What the Five Questions and the plan actually bought me.* The single highest-value
+decision was made in W7, not W9: choosing a test-only Tier 1/2 issue after
+verifying three other candidate issues didn't reproduce against `main`. The
+planning discipline — writing down "P4 and P5 will probably fail because of the
+regex" before writing them — is what let me treat the failures as findings rather
+than panic and start editing production code.
+
+*Scope discipline under temptation.* The strongest pull was to "just fix" the
+pipe-in-character-class email bug once I saw it. Holding the line — documenting it
+as an xfail and a reviewer note instead of widening the diff — is the thing that
+keeps this a reviewable PR rather than an unfocused one. That maps directly onto
+the 2026 framing: the difference between a legitimate AI-assisted contribution and
+PR-spam is exactly this restraint.
+
+*On AI assistance.* I used AI to reason through candidate invariants and to check
+my regex reading, but the properties only became trustworthy once I ran them. The
+two xfails are the proof point: an AI reviewing the code in isolation would have
+called it fine, because the bug only shows up when generated inputs meet the
+pattern — which is the whole argument for property-based testing over
+example-based.
